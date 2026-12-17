@@ -25,5 +25,12 @@ try {
         if ($actual -ne $expectedHash) { Remove-Item $temp -Force -ErrorAction SilentlyContinue; Stop-WithError "SHA-256 verification failed. Expected $expectedHash; received $actual." }
         Move-Item $temp $exePath -Force
     }
-    if ($NoWait) { Start-Process $exePath } else { & $exePath; if ($LASTEXITCODE -ne 0) { Stop-WithError "Executable exited with code $LASTEXITCODE." } }
+    if ($NoWait) {
+        Start-Process -FilePath $exePath
+    } else {
+        & $exePath
+        if ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) {
+            Stop-WithError "Executable exited with code $LASTEXITCODE."
+        }
+    }
 } catch { Stop-WithError $_.Exception.Message }
